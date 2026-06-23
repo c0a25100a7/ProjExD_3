@@ -139,16 +139,17 @@ class Bomb:
             self.vy *= -1
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
-
 class Score:
-    def __init__(self,scoregamen: tuple[int, int]):
-        self.ti = 0
-        self.fonto = pg.font.Font(None, 50)
-        self.img = self.fonto.render(f"Score:{self.ti}", True, (0, 0, 255))
-        self.gameniti = scoregamen
-
-    #def update(self,screen: pg.Surface):
-    #まだ演習1終わってない
+    def __init__(self):
+        self.fonto = pg.font.Font(None, 30)
+        self.value = 0
+        self.img = self.fonto.render(f"Score:", 0, (0,0,255))
+        self.rct = self.img.get_rect() 
+        self.rct.center = (100, HEIGHT - 50)
+    
+    def update(self,screen: pg.Surface):
+        self.img = self.fonto.render(f"Score: {self.value}", 0, (0,0,255))
+        screen.blit(self.img,self.rct)
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -163,6 +164,7 @@ def main():
     #     bombs.append(bomb)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
 
+    score = Score()
     beam = None  # ゲーム初期化時にはビームは存在しない
     multibeam = []
     clock = pg.time.Clock()
@@ -176,7 +178,6 @@ def main():
  
                 multibeam.append(Beam(bird))           
         screen.blit(bg_img, [0, 0])
-
         # if bomb is not None:
         #     if bird.rct.colliderect(bomb.rct):
         #         # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
@@ -213,6 +214,7 @@ def main():
                     if beam is not None:
                         if beam.rct.colliderect(bomb.rct):  # ビームで爆弾を撃ち落としたら
                             bird.change_img(6, screen)
+                            score.value += 1 
                             pg.display.update()
                             multibeam[multi] = None
                             bomb = None
@@ -227,9 +229,11 @@ def main():
         if bomb is not None:
             for bomb in bombs:
                 bomb.update(screen)
-            pg.display.update()
-            tmr += 1
-            clock.tick(50)
+        score.update(screen)
+        pg.display.update()
+        tmr += 1
+        clock.tick(50)
+        
 
 
 if __name__ == "__main__":
