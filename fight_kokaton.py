@@ -140,6 +140,15 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+class Score:
+    def __init__(self,scoregamen: tuple[int, int]):
+        self.ti = 0
+        self.fonto = pg.font.Font(None, 50)
+        self.img = self.fonto.render(f"Score:{self.ti}", True, (0, 0, 255))
+        self.gameniti = scoregamen
+
+    #def update(self,screen: pg.Surface):
+    #まだ演習1終わってない
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
