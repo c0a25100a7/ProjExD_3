@@ -155,6 +155,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
 
     beam = None  # ゲーム初期化時にはビームは存在しない
+    multibeam = []
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -163,7 +164,8 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+ 
+                multibeam.append(Beam(bird))           
         screen.blit(bg_img, [0, 0])
 
         # if bomb is not None:
@@ -194,19 +196,24 @@ def main():
                     return
 
         if bomb is not None:
-            for i, bomb in enumerate(bombs):
-                if beam is not None:
-                    if beam.rct.colliderect(bomb.rct):  # ビームで爆弾を撃ち落としたら
-                        bird.change_img(6, screen)
-                        pg.display.update()
-                        beam = None
-                        bomb = None
-                        bombs[i] = None
-            bombs = [bomb for bomb in bombs if bomb is not None]
+            for multi, beam in enumerate(multibeam): 
+                yoko, tate = check_bound(beam.rct)
+                if not yoko or not tate:
+                    multibeam[multi] = None
+                for i, bomb in enumerate(bombs):
+                    if beam is not None:
+                        if beam.rct.colliderect(bomb.rct):  # ビームで爆弾を撃ち落としたら
+                            bird.change_img(6, screen)
+                            pg.display.update()
+                            multibeam[multi] = None
+                            bomb = None
+                            bombs[i] = None
+                multibeam = [beam for beam in multibeam if beam is not None]
+                bombs = [bomb for bomb in bombs if bomb is not None]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:  # beamが出現していたら
+        for beam in multibeam:  # beamが出現していたら
             beam.update(screen)   
         if bomb is not None:
             for bomb in bombs:
